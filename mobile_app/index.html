@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Diabetes - Mobile App</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0f766e" />
+  <style>
+    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+    body { margin: 0; min-height: 100vh; background: #e2e8f0; display: flex; justify-content: center; align-items: flex-start; padding: 20px; color: #0f172a; }
+    .phone { width: 100%; max-width: 390px; background: #fff; border-radius: 26px; border: 6px solid #1e293b; overflow: hidden; box-shadow: 0 12px 28px rgba(15,23,42,0.15); }
+    .header { background: #0f766e; color: #fff; padding: 16px; }
+    .badge { display: inline-block; background: rgba(255,255,255,0.2); padding: 3px 9px; border-radius: 999px; font-size: 11px; margin-bottom: 6px; }
+    .header h2 { margin: 0; font-size: 18px; }
+    .header p { margin: 4px 0 0; font-size: 12px; opacity: 0.9; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); background: #f1f5f9; border-bottom: 1px solid #cbd5e1; }
+    .tab-btn { border: none; background: transparent; padding: 11px 6px; font-size: 12px; font-weight: bold; cursor: pointer; color: #475569; }
+    .tab-btn.active { background: #fff; color: #0f766e; border-bottom: 3px solid #0f766e; }
+    .screen { display: none; padding: 14px; }
+    .screen.active { display: block; }
+    .card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+    label { display: block; font-size: 12px; font-weight: bold; margin: 8px 0 4px; color: #334155; }
+    input, select { width: 100%;
