@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Diabetes - Web Dashboard</title>
+  <style>
+    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: #0f172a; }
+    .topbar { background: #0f172a; color: #fff; padding: 14px 22px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .topbar h1 { margin: 0; font-size: 18px; }
+    .demo-tag { background: #f59e0b; color: #111827; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: bold; margin-right: 8px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn { border: none; border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: bold; cursor: pointer; background: #0f766e; color: #fff; text-decoration: none; }
+    .btn.gray { background: #334155; }
+    .btn.warn { background: #b45309; }
+    .container { max-width: 1120px; margin: 20px auto; padding: 0 16px; }
+    .disclaimer { background: #fef3c7; border: 1px solid #f59e0b; color: #78350f; padding: 10px 14px; border-radius: 10px; font-size: 12px; margin-bottom: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; box-shadow: 0 2px 8px rgba(15,23,42,0.04); }
+    .kpi-label { font-size: 12px; color: #64748b; }
+    .kpi-val { font-size: 24px; font-weight: bold; margin-top: 6px; color: #0f766e; }
+    .grid-2 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; margin-bottom: 16px; }
+    @media (max-width: 850px) { .grid-2 { grid-template-columns: 1fr; } }
+    h3 { margin: 0 0 10px; font-size: 15px; }
+    .chart-box { display: flex; align-items: flex-end; gap: 10px; height: 180px; padding: 12px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; overflow-x: auto; }
+    .bar-col { min-width: 54px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; }
+    .bar { width: 28px; border-radius: 6px 6px 0 0; background: #0284c7; }
+    .bar.high { background: #dc2626; }
+    .bar.low { background: #d97706; }
+    .insight-item { background: #f8fafc; border-right: 4px solid #0f766e; padding: 9px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 13px; line-height: 1.5; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 9px 8px; text-align: right; }
+    th { background: #f8fafc; color: #334155; }
+    .status-note { font-size: 12px; color: #0f766e; margin-bottom: 10px; min-height: 18px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <h1>لوحة متابعة السكر الذكية <span class="demo-tag">بيانات تجريبية • Demo</span></h1>
+    </div>
+    <div class="actions">
+      <a class="btn gray" href="/mobile" target="_blank">فتح واجهة الموبايل</a>
+      <button class="btn" onclick="refreshAll()">تحديث البيانات</button>
+      <button class="btn warn" onclick="resetDemo()">إعادة ضبط البيانات التجريبية</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="disclaimer">
+      <strong>تنويه تعليمي:</strong> جميع البيانات المعروضة في هذه اللوحة تجريبية (Demo Data) لأغراض العرض الأكاديمي والاختبار فقط، ولا تمثل استشارة أو متابعة طبية حقيقية.
+    </div>
+
+    <div id="statusNote" class="status-note"></div>
+
+    <div class="grid-4">
+      <div class="card">
+        <div class="kpi-label">الملف التجريبي للمريض</div>
+        <div class="kpi-val" id="kPatient" style="font-size:17px;">-</div>
+        <div id="kPatientSub" style="font-size:12px;color:#64748b;margin-top:4px;">-</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">متوسط السكر (mg/dL)</div>
+        <div class="kpi-val" id="kAvg">-</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">أعلى / أقل قراءة</div>
+        <div class="kpi-val" id="kMinMax" style="font-size:18px;">-</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">عدد القراءات المسجلة</div>
+        <div class="kpi-val" id="kCount">-</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>الرسم البياني للقراءات (mg/dL)</h3>
+        <div id="chartBox" class="chart-box">جاري التحميل...</div>
+      </div>
+      <div class="card">
+        <h3>تحليل الأنماط (AI Pattern Analysis)</h3>
+        <div id="insightsBox">جاري التحميل...</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>سجل القراءات والمتابعة اليومية</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>التاريخ والوقت</th>
+              <th>النوع</th>
+              <th>القراءة</th>
+              <th>التغذية</th>
+              <th>النشاط</th>
+              <th>الدواء</th>
+              <th>التذكير</th>
+            </tr>
+          </thead>
+          <tbody id="readingsBody">
+            <tr><td colspan="7">جاري التحميل...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = window.location.origin.startsWith("http")
+      ? window.location.origin
+      : "http://127.0.0.1:8000";
+
+    function setNote(txt) {
+      document.getElementById("statusNote").textContent = txt;
+    }
+
+    async function refreshAll() {
+      try {
+        const res = await fetch(`${API}/api/state`);
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        renderDashboard(data);
+        setNote("تم تحديث البيانات بنجاح من السيرفر.");
+      } catch (e) {
+        setNote("تعذر الاتصال بالسيرفر. تأكد من تشغيل python backend\\server.py");
+      }
+    }
+
+    function renderDashboard(data) {
+      const p = data.patient || {};
+      const st = data.stats || { count: 0, avg: 0, min: 0, max: 0 };
+      const ai = data.ai_analysis || { insights: [] };
+      const readings = data.readings || [];
+
+      document.getElementById("kPatient").textContent = p.name || "-";
+      document.getElementById("kPatientSub").textContent = `السن: ${p.age || "-"} • ${p.diagnosis || "Demo"}`;
+      document.getElementById("kAvg").textContent = st.count ? `${st.avg}` : "-";
+      document.getElementById("kMinMax").textContent = st.count ? `${st.max} / ${st.min}` : "-";
+      document.getElementById("kCount").textContent = `${st.count}`;
+
+      const chart = document.getElementById("chartBox");
+      if (!readings.length) {
+        chart.innerHTML = "<span>لا توجد قراءات لعرضها.</span>";
+      } else {
+        chart.innerHTML = readings.map(r => {
+          const val = Number(r.glucose) || 0;
+          const h = Math.max(16, Math.min(140, Math.round((val / 300) * 140)));
+          const cls = val > 180 ? "bar high" : (val < 70 ? "bar low" : "bar");
+          return `
+            <div class="bar-col">
+              <strong>${val}</strong>
+              <div class="${cls}" style="height:${h}px;" title="${r.date} ${r.time} - ${r.period}"></div>
+              <span>${r.time || r.date.slice(5)}</span>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const insightsEl = document.getElementById("insightsBox");
+      insightsEl.innerHTML = (ai.insights || []).map(x => `<div class="insight-item">${x}</div>`).join("")
+        || "<div class='insight-item'>لا توجد ملاحظات تحليلية بعد.</div>";
+
+      const tbody = document.getElementById("readingsBody");
+      const rev = [...readings].reverse();
+      tbody.innerHTML = rev.map(r => `
+        <tr>
+          <td>${r.date} ${r.time}</td>
+          <td>${r.period}</td>
+          <td><strong>${r.glucose}</strong> mg/dL</td>
+          <td>${r.nutrition}</td>
+          <td>${r.activity}</td>
+          <td>${r.medicine}</td>
+          <td>${r.reminder}</td>
+        </tr>
+      `).join("") || "<tr><td colspan='7'>لا توجد قراءات مسجلة.</td></tr>";
+    }
+
+    async function resetDemo() {
+      try {
+        const res = await fetch(`${API}/api/reset`, { method: "POST" });
+        if (!res.ok) throw new Error();
+        await refreshAll();
+        setNote("تمت إعادة ضبط البيانات التجريبية.");
+      } catch (e) {
+        setNote("تعذر إعادة الضبط؛ تأكد من تشغيل السيرفر.");
+      }
+    }
+
+    refreshAll();
+  </script>
+</body>
+</html>
